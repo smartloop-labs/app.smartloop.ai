@@ -16,6 +16,7 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Box, CircularProgress } from '@mui/material';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import AuthHeader from '@/app/components/auth-header';
 import LoadingSpinner from '@/app/components/loading-spinner';
 import { API_ENDPOINT } from '@/app/constants';
@@ -24,6 +25,24 @@ import { userService } from '@/app/services/user.service';
 type State = 'loading' | 'enter' | 'looking' | 'ready' | 'deciding' | 'approved' | 'denied' | 'error';
 
 const CODE_LETTERS = 8;
+
+/**
+ * What to try once an app is signed in, by client_id (the API's
+ * DEVICE_CLIENTS). These are the app's own commands; an app not listed here
+ * gets the page without them.
+ */
+const NEXT_STEPS: Record<string, { where: string; steps: [string, string][]; tip?: string }> = {
+  'docent-code': {
+    where: 'Next, in Docent Code:',
+    steps: [
+      ['/status', 'to see your account, model and versions'],
+      ['/models', 'to enable the models marked (sign in)'],
+      ['/usage', 'for the credits used this month'],
+      ['/project', 'to switch or create a project'],
+    ],
+    tip: 'Signing in unlocks AI web search and cloud models. Docent still runs locally first: your code and documents stay on your machine unless you pick a cloud model.',
+  },
+};
 
 /** As typed: any case, with or without the dash or spaces. */
 const normalize = (code: string) => code.toUpperCase().replace(/[^A-Z]/g, '').slice(0, CODE_LETTERS);
@@ -48,6 +67,7 @@ function DeviceContent() {
   const [code, setCode] = useState(normalize(searchParams.get('code') ?? ''));
   const [typed, setTyped] = useState('');
   const [client, setClient] = useState('');
+  const [clientId, setClientId] = useState('');
   const [state, setState] = useState<State>('loading');
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
@@ -86,6 +106,7 @@ function DeviceContent() {
       }
       const found = await r.json();
       setClient(found.client_name ?? found.client_id ?? 'An app');
+      setClientId(found.client_id ?? '');
       setState('ready');
     } catch {
       setError('Could not reach Smartloop. Try again in a moment.');
@@ -168,13 +189,50 @@ function DeviceContent() {
     </Box>
   );
 
+  const dashboardLink = (
+    <a href="/dashboard" className={secondaryButtonClass}>
+      View your dashboard
+    </a>
+  );
+
   if (state === 'approved') {
+    const next = NEXT_STEPS[clientId];
     return card(
       <>
-        <h1 className="text-3xl font-normal text-content mb-2">{client} is signed in</h1>
-        <p className="text-sm text-muted">
-          {email ? <>It&apos;s signed in as <span className="text-content">{email}</span>. </> : null}
-          Head back to it; you can close this tab.
+        <Box className="flex flex-col items-center text-center mb-6">
+          <CheckCircleIcon sx={{ fontSize: 56, color: 'var(--accent-text)', mb: 2 }} />
+          <h1 className="text-3xl font-normal text-content mb-2">{client} is signed in</h1>
+          <p className="text-sm text-muted">
+            {email ? <>It&apos;s signed in as <span className="text-content">{email}</span>. </> : null}
+            Head back to it; you can close this tab.
+          </p>
+        </Box>
+
+        {next && (
+          <>
+            <p className="text-sm text-muted mb-3">{next.where}</p>
+            <ul className="text-sm text-muted space-y-2 mb-6">
+              {next.steps.map(([cmd, what]) => (
+                <li key={cmd}>
+                  <span className="text-content font-mono">{cmd}</span> {what}
+                </li>
+              ))}
+            </ul>
+            {next.tip && (
+              <Box className="rounded-lg p-4 mb-6 bg-surface border border-border-2">
+                <p className="text-xs text-muted">
+                  💡 <span className="font-semibold text-content">Quick tip:</span> {next.tip}
+                </p>
+              </Box>
+            )}
+          </>
+        )}
+
+        {dashboardLink}
+
+        <p className="text-sm text-muted text-center mt-6">
+          Credits for cloud models and search, and your invoices, are in{' '}
+          <a href="/settings/billing" className="text-content underline underline-offset-2">Billing</a>.
         </p>
       </>
     );
@@ -184,7 +242,8 @@ function DeviceContent() {
     return card(
       <>
         <h1 className="text-3xl font-normal text-content mb-2">Sign-in denied</h1>
-        <p className="text-sm text-muted">Nothing was signed in. You can close this tab.</p>
+        <p className="text-sm text-muted mb-6">Nothing was signed in. You can close this tab.</p>
+        {dashboardLink}
       </>
     );
   }
