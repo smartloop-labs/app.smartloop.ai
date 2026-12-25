@@ -19,7 +19,6 @@ talks to the Smartloop API (`api.smartloop.ai`) from the browser.
 |---|---|---|
 | Sign-in | `/login`, `/signup`, `/verify`, `/resend`, `/forgot`, `/reset` | Email and social sign-in, account verification, password reset |
 | CLI and Studio sign-in | `/oauth-callback`, `/redirect`, `/mcp-servers/oauth-callback` | Completes OAuth for Docent and Studio and hands the result back to the app (`smartloop://...`) |
-| Invites | `/invite`, `/invite-verify` | Request and redeem an invite |
 | Overview | `/dashboard` | Getting started, token usage and estimated savings |
 | Models | `/models` | The model catalogue and published benchmark scores |
 | Cloud models | `/cloud-models/usage`, `/cloud-models/history` | Credit usage and call history for cloud models |

@@ -2,7 +2,7 @@
 
 import './page.css';
 
-import { useEffect, useState, Suspense } from 'react';
+import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation'
 
 import { API_ENDPOINT } from '@/app/constants';
@@ -44,7 +44,6 @@ function SignupContent() {
 	const [isLoading, setIsLoading] = useState(false);
 	const [dirty, setDirty] = useState(false);
 	const [showPassword, setShowPassword] = useState(false);
-	const [inviteCode, setInviteCode] = useState("");
 	const [formData, setFormData] = useState({
 		password: "",
 		name: "",
@@ -53,15 +52,6 @@ function SignupContent() {
 
 	// Extract mode parameter for native app integration
 	const mode = searchParams.get('mode');
-
-	useEffect(() => {
-		const urlParams = new URLSearchParams(window.location.search);
-		const inviteCodeParam = urlParams.get('inviteCode');
-		if (inviteCodeParam) {
-			setInviteCode(inviteCodeParam);
-			console.log("Found inviteCode: " + inviteCode + " using it for signup.");
-		}
-	});
 
 	const handleInput = (e: any) => {
 		const fieldName = e.target.name;
@@ -108,8 +98,7 @@ function SignupContent() {
 			body: JSON.stringify({
 				password: formData.password,
 				email: formData.email,
-				name: formData.name,
-				invite_code: inviteCode
+				name: formData.name
 			})
 		}
 
@@ -234,21 +223,6 @@ function SignupContent() {
 								{showPassword ? <VisibilityOffIcon sx={{ fontSize: 20 }} /> : <VisibilityIcon sx={{ fontSize: 20 }} />}
 							</button>
 						</Box>
-
-						{/* Invite Code Input (if present) */}
-						{inviteCode && (
-							<Box className="mb-4">
-								<input
-									id="inviteCode"
-									name="inviteCode"
-									type="text"
-									placeholder="Invite Code"
-									value={inviteCode}
-									disabled
-									className={`${inputClass} text-muted disabled:opacity-70`}
-								/>
-							</Box>
-						)}
 
 						{successMessage.length > 0 && (
 							<Box className="mb-4 p-3 bg-green-900 bg-opacity-20 border border-green-800 rounded-lg">
