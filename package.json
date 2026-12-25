@@ -48,7 +48,7 @@
     "@types/react-edit-text": "^5.0.4",
     "@types/uuid": "^10.0.0",
     "eslint": "^8",
-    "eslint-config-next": "14.2.7",
+    "eslint-config-next": "16.5.3",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
